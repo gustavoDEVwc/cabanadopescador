@@ -14,7 +14,7 @@
 
     const root = document.getElementById('checkout-modal');
     const corpo = document.getElementById('checkout-body');
-    if (!root || !corpo || !window.Cart) return;
+    if (!root || !corpo || !window.Cart || typeof Loja === 'undefined') return;
 
     // Ao fechar, o foco volta ao ícone do carrinho (a gaveta já está fechada)
     const dialogo = criarDialogo(root, { retornoFoco: () => document.getElementById('cart-toggle') });
@@ -273,6 +273,36 @@
         botao.textContent = 'Confirmando pagamento…';
         setTimeout(() => {
             if (!dialogo.aberto || estado.etapa !== 2) return;
+
+            const { frete, total } = totalPedido();
+            const resultado = Loja.registrarPedido({
+                numero: estado.pedido.numero,
+                criadoEm: new Date().toISOString(),
+                itens: estado.snap.linhas.map(l => ({
+                    id: l.id, nome: l.p.nome, opcao: l.opcao,
+                    rotuloOpcao: l.p.opcao ? l.p.opcao.rotulo : '',
+                    qtd: l.qtd, unitCentavos: l.unit
+                })),
+                subtotalCentavos: estado.snap.subtotal,
+                frete: { nome: frete.nome, centavos: frete.centavos, dias: frete.dias },
+                totalCentavos: total,
+                cep: estado.cep,
+                regiao: estado.regiao.nome,
+                pagamento: 'PIX',
+                status: 'pago'
+            });
+
+            // O estoque pode ter mudado enquanto o cliente pagava (ex.: outra pessoa comprou)
+            if (!resultado.ok) {
+                botao.disabled = false;
+                botao.textContent = 'Já paguei (simular)';
+                const msg = el('pix-msg');
+                msg.classList.add('is-error');
+                msg.textContent = `${resultado.motivo} Volte ao carrinho e ajuste as quantidades.`;
+                return;
+            }
+
+            estado.pedido.numero = resultado.numero;
             renderEtapa3();
         }, 1200);
     }

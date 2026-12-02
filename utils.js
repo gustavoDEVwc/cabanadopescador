@@ -31,7 +31,7 @@ const FALLBACK_IMG = 'data:image/svg+xml,' + encodeURIComponent(
    HTML esperado:  <div class="modal" id="..."> <div class="modal__overlay"></div>
                      <div class="modal__panel" role="dialog" ...> ... </div> </div>
    Qualquer elemento com [data-modal-close] dentro dele fecha o modal. */
-function criarDialogo(root, { retornoFoco } = {}) {
+function criarDialogo(root, { retornoFoco, aoFechar } = {}) {
     const panel = root.querySelector('.modal__panel');
     let aberto = false;
     let anterior = null;
@@ -57,6 +57,7 @@ function criarDialogo(root, { retornoFoco } = {}) {
         document.body.classList.remove('modal-open');
         const volta = retornoFoco ? retornoFoco() : anterior;
         if (volta && document.contains(volta)) volta.focus({ preventScroll: true });
+        if (aoFechar) aoFechar();
     }
 
     root.addEventListener('click', (e) => {

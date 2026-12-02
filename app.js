@@ -11,8 +11,8 @@
     const ordenar   = document.getElementById('vitrine-ordenar');
 
     if (grid && typeof PRODUTOS === 'undefined') {
-        console.error('products.js não foi carregado. Confira se o arquivo está na mesma pasta do index.html.');
-        grid.innerHTML = '<p class="vitrine__erro">Não encontrei o <strong>products.js</strong>. Confira se todos os arquivos estão na mesma pasta do <strong>index.html</strong> e recarregue a página.</p>';
+        console.error('products.js ou store.js não foi carregado. Confira se os arquivos estão na mesma pasta do index.html.');
+        grid.innerHTML = '<p class="vitrine__erro">Não encontrei o <strong>products.js</strong> ou o <strong>store.js</strong>. Confira se todos os arquivos estão na mesma pasta do <strong>index.html</strong> e recarregue a página.</p>';
         return;
     }
 
@@ -40,12 +40,15 @@
     function templateCard(p) {
         const desconto = percentualDesconto(p);
         const parcela = brl.format(precoFinal(p) / MAX_PARCELAS);
+        const esgotado = p.estoque <= 0;
+        const poucas = !esgotado && p.estoque <= 5;
 
         return `
-            <article class="produto" data-id="${esc(p.id)}">
+            <article class="produto${esgotado ? ' produto--esgotado' : ''}" data-id="${esc(p.id)}">
                 <button type="button" class="produto__media" data-quick="${esc(p.id)}" aria-label="Ver detalhes de ${esc(p.nome)}">
                     <img src="${esc(p.imagens[0])}" alt="" width="800" height="600" loading="lazy" decoding="async">
-                    ${desconto ? `<span class="produto__badge">-${desconto}%</span>` : ''}
+                    ${esgotado ? '<span class="produto__badge produto__badge--esgotado">Esgotado</span>'
+                        : desconto ? `<span class="produto__badge">-${desconto}%</span>` : ''}
                 </button>
                 <div class="produto__body">
                     <h3 class="produto__nome"><button type="button" class="produto__nome-btn" data-quick="${esc(p.id)}">${esc(p.nome)}</button></h3>
@@ -56,7 +59,10 @@
                         <strong class="produto__preco-atual">${p.precoPromocional ? '<span class="sr-only">Por </span>' : ''}${brl.format(precoFinal(p))}</strong>
                         <span class="produto__parcelas">ou ${MAX_PARCELAS}x de ${parcela}</span>
                     </div>
-                    ${p.opcao
+                    ${poucas ? `<p class="produto__estoque">Restam ${p.estoque} ${p.estoque === 1 ? 'unidade' : 'unidades'}</p>` : ''}
+                    ${esgotado
+                        ? `<button type="button" class="btn btn--outline produto__add" disabled>Esgotado</button>`
+                        : p.opcao
                         ? `<button type="button" class="btn btn--outline produto__add" data-quick="${esc(p.id)}" aria-label="Escolher ${esc(p.opcao.rotulo.toLowerCase())} de ${esc(p.nome)}">
                                <i class="fa-solid fa-sliders" aria-hidden="true"></i> Escolher opção
                            </button>`

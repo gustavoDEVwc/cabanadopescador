@@ -2096,3 +2096,27 @@ button {
         flex-direction: column-reverse;
     }
 }
+
+/* ==================== ESTOQUE ==================== */
+.produto__badge--esgotado {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+}
+
+.produto--esgotado .produto__media img {
+    filter: grayscale(1);
+    opacity: 0.45;
+}
+
+.produto__estoque {
+    font-size: 0.8rem;
+    font-weight: var(--weight-semibold);
+    color: var(--accent);
+}
+
+.cart__limite {
+    margin-top: 0.4rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}

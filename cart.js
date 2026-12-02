@@ -14,7 +14,8 @@
     'use strict';
 
     const STORAGE_KEY = 'cabana-do-pescador:carrinho';
-    const FRETE_GRATIS = 15000;   // em centavos (R$ 150,00). Centavos evitam erro de ponto flutuante
+    // Valor definido no admin (em centavos; R$ 150,00 por padrão). Centavos evitam erro de ponto flutuante
+    const FRETE_GRATIS = Loja.config().freteGratisCentavos;
     const QTD_MAX = 10;
 
     const byId = (id) => document.getElementById(id);
@@ -52,7 +53,11 @@
         return p.opcao.valores.includes(opcao) ? opcao : p.opcao.valores[0];
     }
 
-    let itens = carregar();
+    // O estoque vale por produto: a mesma peça em duas cores divide as mesmas unidades
+    let itens = [];
+    const totalDoProduto = (id) => itens.filter(i => i.id === id).reduce((soma, i) => soma + i.qtd, 0);
+
+    itens = carregar();
     let aberto = false;
     let focoAnterior = null;
 
@@ -69,7 +74,15 @@
                 const atual = mapa.get(k);
                 mapa.set(k, { id: i.id, opcao, qtd: Math.min((atual?.qtd || 0) + i.qtd, QTD_MAX) });
             });
-            return [...mapa.values()];
+            // Respeita o estoque atual: corta o excedente e remove o que esgotou
+            const restante = new Map();
+            return [...mapa.values()].map(i => {
+                const p = produtoPorId.get(i.id);
+                const sobra = restante.has(i.id) ? restante.get(i.id) : p.estoque;
+                const qtd = Math.min(i.qtd, sobra);
+                restante.set(i.id, sobra - qtd);
+                return { ...i, qtd };
+            }).filter(i => i.qtd > 0);
         } catch {
             return [];
         }
@@ -89,8 +102,12 @@
         if (!p) return;
         opcao = opcaoValida(p, opcao);
         const existente = itens.find(i => chave(i.id, i.opcao) === chave(id, opcao));
-        if (existente) existente.qtd = Math.min(existente.qtd + qtd, QTD_MAX);
-        else itens.push({ id, opcao, qtd: Math.min(qtd, QTD_MAX) });
+        const espaco = Math.min(QTD_MAX - (existente?.qtd || 0), p.estoque - totalDoProduto(id));
+        const quantidade = Math.min(qtd, espaco);
+        if (quantidade > 0) {
+            if (existente) existente.qtd += quantidade;
+            else itens.push({ id, opcao, qtd: quantidade });
+        }
         salvar();
         render();
         bumpBadge();
@@ -100,6 +117,7 @@
     function alterarQtd(k, delta) {
         const item = itens.find(i => chave(i.id, i.opcao) === k);
         if (!item) return;
+        if (delta > 0 && totalDoProduto(item.id) >= produtoPorId.get(item.id).estoque) return;
         item.qtd = Math.min(Math.max(item.qtd + delta, 1), QTD_MAX);
         salvar();
         render();
@@ -132,8 +150,9 @@
     }
 
     /* ---------- Renderização ---------- */
-    function templateItem({ key, opcao, qtd, p, unit }) {
+    function templateItem({ key, id, opcao, qtd, p, unit }) {
         const nome = esc(p.nome);
+        const noLimite = totalDoProduto(id) >= p.estoque;
         const k = esc(key);
         return `
             <li class="cart__item">
@@ -152,12 +171,13 @@
                                 <i class="fa-solid fa-minus" aria-hidden="true"></i>
                             </button>
                             <span class="cart__qty-value" aria-live="polite">${qtd}</span>
-                            <button type="button" data-action="inc" data-key="${k}" aria-label="Aumentar quantidade" ${qtd >= QTD_MAX ? 'disabled' : ''}>
+                            <button type="button" data-action="inc" data-key="${k}" aria-label="Aumentar quantidade" ${qtd >= QTD_MAX || noLimite ? 'disabled' : ''}>
                                 <i class="fa-solid fa-plus" aria-hidden="true"></i>
                             </button>
                         </div>
                         <p class="cart__line-price">${formatar(unit * qtd)}</p>
                     </div>
+                    ${noLimite ? '<p class="cart__limite">Máximo disponível em estoque</p>' : ''}
                 </div>
             </li>`;
     }
