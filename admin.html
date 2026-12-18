@@ -41,7 +41,7 @@
 
             <p class="login__demo">
                 <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-                Demonstração: usuário <strong>admin</strong>, senha <strong>admin123</strong>. Esta tela não é segurança real: em um sistema de verdade o login é validado em um servidor.
+                <span>Demonstração: usuário <strong>admin</strong>, senha <strong>admin123</strong>. Esta tela não é segurança real: em um sistema de verdade o login é validado em um servidor.</span>
             </p>
             <a href="index.html" class="login__voltar">Voltar para a loja</a>
         </form>
@@ -49,7 +49,7 @@
 
     <!-- ==================== PAINEL ==================== -->
     <div class="shell" id="app" hidden>
-        <aside class="shell__side">
+        <aside class="shell__side" id="shell-side">
             <a href="#dashboard" class="shell__brand" aria-label="Cabana do Pescador, painel">
                 <svg class="nav__logo-mark" viewBox="0 0 36 36" aria-hidden="true">
                     <rect width="36" height="36" rx="2" fill="#ff6a13"/>
@@ -59,6 +59,11 @@
                 <span><strong>Cabana</strong> Admin</span>
             </a>
 
+            <button type="button" class="shell__menu-btn" id="menu-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="shell-menu">
+                <span class="shell__dots" aria-hidden="true"></span>
+            </button>
+
+            <div class="shell__menu" id="shell-menu">
             <nav class="shell__nav" aria-label="Seções do painel">
                 <a href="#dashboard" data-nav="dashboard"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Visão geral</a>
                 <a href="#produtos" data-nav="produtos"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Produtos</a>
@@ -69,6 +74,7 @@
             <div class="shell__foot">
                 <a href="index.html" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Ver loja</a>
                 <button type="button" id="logout"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Sair</button>
+            </div>
             </div>
         </aside>
 
