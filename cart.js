@@ -156,7 +156,7 @@
         const k = esc(key);
         return `
             <li class="cart__item">
-                <img class="cart__thumb" src="${esc(p.imagens[0])}" alt="" width="72" height="72" loading="lazy">
+                <img class="cart__thumb" src="${esc(p.imagens[indiceFotoOpcao(p, opcao) ?? 0])}" alt="" width="72" height="72" loading="lazy">
                 <div class="cart__info">
                     <div class="cart__info-top">
                         <p class="cart__name">${nome}</p>

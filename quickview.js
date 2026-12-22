@@ -85,15 +85,19 @@
         dialogo.abrir();
     }
 
+    // Mostra a foto de índice i na área principal e marca a miniatura correspondente
+    function mostrarFoto(i) {
+        const img = document.getElementById('quick-img');
+        delete img.dataset.fallback;
+        img.src = produtoAtual.imagens[i];
+        conteudo.querySelectorAll('[data-foto]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.foto) === i)));
+    }
+
     conteudo.addEventListener('click', (e) => {
         // Troca a foto principal
         const thumb = e.target.closest('[data-foto]');
         if (thumb) {
-            const i = Number(thumb.dataset.foto);
-            const img = document.getElementById('quick-img');
-            delete img.dataset.fallback;
-            img.src = produtoAtual.imagens[i];
-            conteudo.querySelectorAll('[data-foto]').forEach(b => b.setAttribute('aria-pressed', String(b === thumb)));
+            mostrarFoto(Number(thumb.dataset.foto));
             return;
         }
 
@@ -110,6 +114,9 @@
     conteudo.addEventListener('change', (e) => {
         if (e.target.name === 'quick-opcao') {
             document.getElementById('quick-opcao-escolhida').textContent = e.target.value;
+            // A cor escolhida muda a foto (se aquela opção tiver foto própria)
+            const i = indiceFotoOpcao(produtoAtual, e.target.value);
+            if (i !== null) mostrarFoto(i);
         }
     });
 

@@ -68,7 +68,7 @@ const PRODUTOS_PADRAO = [
         ],
         opcao: { rotulo: 'Cor', valores: ['Verde oliva', 'Laranja'] },
         estoque: 6,
-        imagens: ["./img/barraca-trilha-ultraleve-2-pessoas-laranja.webp", "./img/barraca-trilha-ultraleve-2-pessoas-verdeoliva.webp"]
+        imagens: ["./img/barraca-trilha-ultraleve-2-pessoas-verdeoliva.webp", "./img/barraca-trilha-ultraleve-2-pessoas-laranja.webp"]
     },
     {
         id: 'brc-003',
@@ -218,7 +218,7 @@ const PRODUTOS_PADRAO = [
         ],
         opcao: { rotulo: 'Cor', valores: ['Verde', 'Preto'] },
         estoque: 8,
-        imagens: ["./img/mochila-preta.jpg", "./img/mochila-verde.jpeg"]
+        imagens: ["./img/mochila-verde.jpeg", "./img/mochila-preta.jpg"]
     },
     {
         id: 'moc-002',

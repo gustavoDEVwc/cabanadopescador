@@ -78,3 +78,12 @@ function criarDialogo(root, { retornoFoco, aoFechar } = {}) {
 
     return { abrir, fechar, panel, get aberto() { return aberto; } };
 }
+
+
+/* Foto de cada opção: a N-ésima opção usa a N-ésima foto da lista `imagens`.
+   Devolve o índice da foto, ou null se aquela opção não tem foto própria. */
+function indiceFotoOpcao(p, valor) {
+    if (!p || !p.opcao) return null;
+    const i = p.opcao.valores.indexOf(valor);
+    return i >= 0 && i < p.imagens.length ? i : null;
+}

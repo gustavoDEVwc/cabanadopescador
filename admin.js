@@ -98,6 +98,40 @@
         mostrarApp(false);
     });
 
+    /* ---------- Menu de três pontinhos (celular) ---------- */
+    const lateral = $('#shell-side');
+    const botaoMenu = $('#menu-toggle');
+
+    const painel = $('#shell-menu');
+
+    function menuMobile(abrir, devolverFoco = false) {
+        // O painel é "fixed" (mais estável no Safari do iPhone que "absolute" dentro de "sticky"):
+        // posicionamos logo abaixo da barra de topo na hora de abrir.
+        painel.style.top = abrir ? `${Math.round(lateral.getBoundingClientRect().bottom) + 6}px` : '';
+        lateral.classList.toggle('is-open', abrir);
+        botaoMenu.setAttribute('aria-expanded', String(abrir));
+        botaoMenu.setAttribute('aria-label', abrir ? 'Fechar menu' : 'Abrir menu');
+        if (!abrir && devolverFoco) botaoMenu.focus();
+    }
+
+    botaoMenu.addEventListener('click', () => menuMobile(!lateral.classList.contains('is-open')));
+
+    // Escolheu uma seção (ou Sair / Ver loja)? O menu fecha sozinho
+    painel.addEventListener('click', (e) => { if (e.target.closest('a, button')) menuMobile(false); });
+
+    // Tocou fora do menu: fecha. Usamos pointerdown porque no iOS o "click" não
+    // dispara em elementos que não são links/botões.
+    document.addEventListener('pointerdown', (e) => {
+        if (lateral.classList.contains('is-open') && !lateral.contains(e.target)) menuMobile(false);
+    });
+
+    // Girou o celular ou voltou ao desktop: fecha para não ficar mal posicionado
+    window.addEventListener('resize', () => { if (lateral.classList.contains('is-open')) menuMobile(false); });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lateral.classList.contains('is-open')) menuMobile(false, true);
+    });
+
     /* ---------- Rotas (a seção ativa vem do #hash da URL) ---------- */
     function rota() {
         const pedida = location.hash.slice(1);
